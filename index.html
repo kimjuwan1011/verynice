@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#7dd3fc" />
+    <title>전국 학교 급식 알리미</title>
+    <meta
+      name="description"
+      content="전국 초·중·고 급식 정보를 한눈에. 지역 선택 → 학교 유형 선택 → 학교명 검색으로 오늘 급식을 빠르게 확인하세요."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg">
+      <div class="bg__blob bg__blob--a"></div>
+      <div class="bg__blob bg__blob--b"></div>
+      <div class="bg__blob bg__blob--c"></div>
+    </div>
+
+    <header class="header">
+      <div class="header__inner">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">🍽️</div>
+          <div class="brand__text">
+            <div class="brand__title">전국 학교 급식 알리미</div>
+            <div class="brand__subtitle"></div>
+          </div>
+        </div>
+        <div class="header__actions">
+          <button class="btn btn--ghost" id="btnHelp" type="button">알레르기</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="panel">
+        <div class="panel__title">학교 선택</div>
+        <div class="grid">
+          <label class="field">
+            <span class="field__label">지역(교육청)</span>
+            <select class="select" id="regionSelect" aria-label="지역 선택"></select>
+          </label>
+
+          <label class="field">
+            <span class="field__label">학교 유형</span>
+            <select class="select" id="schoolTypeSelect" aria-label="학교 유형 선택">
+              <option value="ALL">전체</option>
+              <option value="초등학교">초등학교</option>
+              <option value="중학교">중학교</option>
+              <option value="고등학교">고등학교</option>
+              <option value="특수학교">특수학교</option>
+              <option value="각종학교(중)">각종학교(중)</option>
+              <option value="각종학교(고)">각종학교(고)</option>
+            </select>
+          </label>
+
+          <label class="field field--span2">
+            <span class="field__label">학교명</span>
+            <div class="combo">
+              <input
+                class="input"
+                id="schoolSearchInput"
+                type="text"
+                placeholder="학교명을 입력하세요"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="학교명 검색"
+              />
+              <button class="btn btn--primary" id="btnSearchSchool" type="button">검색</button>
+            </div>
+            <div class="helper" id="schoolSearchHint">
+              지역과 유형을 고른 뒤 학교명을 입력하면 자동완성으로 선택할 수 있어요.
+            </div>
+            <div class="suggest" id="schoolSuggest" role="listbox" aria-label="학교 자동완성"></div>
+          </label>
+        </div>
+
+        <div class="chipRow">
+          <div class="chipRow__left">
+            <div class="selectedSchool" id="selectedSchool">
+              <div class="selectedSchool__name">선택된 학교 없음</div>
+              <div class="selectedSchool__meta" id="selectedSchoolMeta">지역/코드 정보가 여기에 표시됩니다.</div>
+            </div>
+          </div>
+          <div class="chipRow__right">
+            <button class="btn" id="btnFavorite" type="button" disabled>즐겨찾기</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__titleRow">
+          <div class="panel__title">급식 조회</div>
+          <div class="panel__right">
+            <label class="field field--inline">
+              <span class="field__label">날짜</span>
+              <input class="input" id="dateInput" type="date" aria-label="급식 날짜 선택" />
+            </label>
+            <button class="btn btn--primary" id="btnRefreshMeal" type="button" disabled>조회</button>
+          </div>
+        </div>
+
+        <div class="status" id="statusBar" aria-live="polite"></div>
+
+        <div class="mealGrid" id="mealGrid">
+          <article class="mealCard" id="mealCardBreakfast" aria-label="조식">
+            <div class="mealCard__head">
+              <div class="mealCard__title">조식</div>
+              <div class="mealCard__badge" id="badgeBreakfast">-</div>
+            </div>
+            <div class="mealCard__body">
+              <div class="mealCard__empty">학교를 선택하면 표시돼요.</div>
+            </div>
+          </article>
+
+          <article class="mealCard" id="mealCardLunch" aria-label="중식">
+            <div class="mealCard__head">
+              <div class="mealCard__title">중식</div>
+              <div class="mealCard__badge" id="badgeLunch">-</div>
+            </div>
+            <div class="mealCard__body">
+              <div class="mealCard__empty">학교를 선택하면 표시돼요.</div>
+            </div>
+          </article>
+
+          <article class="mealCard" id="mealCardDinner" aria-label="석식">
+            <div class="mealCard__head">
+              <div class="mealCard__title">석식</div>
+              <div class="mealCard__badge" id="badgeDinner">-</div>
+            </div>
+            <div class="mealCard__body">
+              <div class="mealCard__empty">학교를 선택하면 표시돼요.</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__title">빠른 접근</div>
+        <div class="quickGrid">
+          <div class="quick">
+            <div class="quick__head">
+              <div class="quick__title">즐겨찾기</div>
+              <button class="btn btn--ghost" id="btnClearFavorites" type="button">비우기</button>
+            </div>
+            <div class="quick__list" id="favoritesList"></div>
+          </div>
+          <div class="quick">
+            <div class="quick__head">
+              <div class="quick__title">최근 조회</div>
+              <button class="btn btn--ghost" id="btnClearRecents" type="button">비우기</button>
+            </div>
+            <div class="quick__list" id="recentsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer__note">
+          데이터: 나이스 교육정보개방포털 Open API · 키는 클라이언트에 포함됩니다(배포 시 서버 프록시 권장).
+        </div>
+      </footer>
+    </main>
+
+    <dialog class="modal" id="helpModal" aria-label="알레르기 정보">
+      <div class="modal__inner">
+        <div class="modal__head">
+          <div class="modal__title">알레르기 번호 안내</div>
+          <button class="btn btn--ghost" id="btnCloseHelp" type="button">닫기</button>
+        </div>
+        <div class="modal__body">
+          <div class="legend" id="allergyLegend"></div>
+          <div class="muted">
+            메뉴 옆 괄호의 번호(예: (1.2.6.))는 알레르기 유발 식품을 의미해요.
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
